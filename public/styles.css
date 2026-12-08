@@ -1,33 +1,26 @@
-/* The page around the game: backdrop, canvas frame and the control bar.
-   The game itself is drawn on the canvas with the palette in game/config.js. */
+/* The page around the game: backdrop, canvas frame and the control bar. Colours, fonts and shapes come from
+   theme.css; the buttons and hints are built from game/config.js. Nothing to edit here. */
 :root {
   color-scheme: light dark;
-
-  /* Set from the active palette by main.js (these are only fallbacks). Everything below derives from them. */
-  --sky: #fdeccf;     /* tints the page backdrop */
-  --accent: #ffc233;  /* focus rings and pressed buttons */
-
-  /* Derived colours: no need to edit when the palette changes. */
-  --page: light-dark(color-mix(in oklch, var(--sky) 20%, #f6f7f9), color-mix(in oklch, var(--sky) 22%, #06080d));
-  --ink: light-dark(color-mix(in oklch, var(--sky) 14%, #141a24), color-mix(in oklch, var(--sky) 10%, #f2f5f8));
-  --muted: color-mix(in oklch, var(--ink) 74%, var(--page));  /* hint text */
-  --surface: light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.08));  /* buttons and key caps */
-  --line: color-mix(in oklch, var(--ink) 16%, transparent);  /* fine borders */
-
-  /* Sizes */
-  --space: clamp(10px, 2.4vmin, 22px);   /* page gutter and gaps */
-  --radius: clamp(10px, 2vmin, 18px);    /* canvas corners */
-  --big: clamp(60px, 18vw, 76px);        /* touch buttons */
-  --tool: 44px;                          /* pause and mute */
-  --font: ui-rounded, "SF Pro Rounded", "Trebuchet MS", system-ui, sans-serif;
+  --page: light-dark(color-mix(in oklab, var(--bg), #fff 45%), color-mix(in oklab, var(--bg), #000 45%));
+  --muted: color-mix(in oklab, var(--ink) 72%, var(--page));
+  --surface: color-mix(in oklab, var(--panel) 82%, transparent);
+  --edge: color-mix(in oklab, var(--ink) calc(18% + var(--outline) * 22%), transparent);
+  --round: calc(var(--radius) * 44px);
+  --space: clamp(10px, 2.4vmin, 22px);
+  --big: clamp(58px, 17vw, 74px);
+  --tool: 44px;
 }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklch, var(--page) 86%, var(--sky)), var(--page) 70%) fixed;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--line) 55%, transparent) 1.5px, transparent 2px) 0 0 / 26px 26px,
+    radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--page), var(--bg2) 45%), var(--page) 70%) fixed;
   color: var(--ink);
-  font: 600 14px/1.2 var(--font);
+  font: 600 13px/1.2 var(--font);
+  text-transform: var(--caps);
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
@@ -48,34 +41,37 @@ main {
 canvas {
   display: block;
   outline: none;
-  border-radius: var(--radius);
-  box-shadow: 0 0 0 1px var(--line), 0 2px 4px rgb(0 0 0 / 0.08), 0 18px 44px -12px rgb(0 0 0 / 0.35);
+  border-radius: calc(var(--radius) * 60px);
+  box-shadow: 0 0 0 calc(1px + var(--outline) * 1px) var(--edge), 0 2px 4px rgb(0 0 0 / 0.1), 0 18px 44px -12px rgb(0 0 0 / 0.4),
+    0 0 calc(var(--glow) * 60px) color-mix(in oklab, var(--accent) 35%, transparent);
 }
 canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 #controls {
   width: min(100%, max(var(--canvas-w, 100%), 300px));
+  min-height: var(--tool);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space);
 }
-.pad, .tools { display: flex; gap: calc(var(--space) * 0.6); }
-.hints { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+.pad, .tools, .acts { display: flex; gap: calc(var(--space) * 0.6); }
+.hints { flex: 1; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
 .hints span { white-space: nowrap; }
 kbd {
   display: inline-block;
   min-width: 24px;
   margin-right: 3px;
   padding: 4px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: calc(var(--round) * 0.4);
   background: var(--surface);
   color: var(--ink);
   font: 700 12px/1 var(--font);
   text-align: center;
 }
+.hints kbd:last-of-type { margin-right: 7px; }
 
 #controls button {
   width: var(--tool);
@@ -84,35 +80,41 @@ kbd {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 0 var(--line);
+  font: 800 12px/1 var(--font);
+  text-transform: var(--caps);
+  box-shadow: 0 2px 0 var(--edge);
   cursor: pointer;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 80ms, background-color 120ms;
 }
 #controls svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-#controls button:hover { background: color-mix(in oklch, var(--surface), var(--accent) 22%); }
+#controls button:hover { background: color-mix(in oklab, var(--surface), var(--accent) 22%); }
 #controls button.active, #controls button:active {
   transform: translateY(2px) scale(0.96);
   background: var(--accent);
-  color: #141a24;
+  color: light-dark(#fff, #10131c);
   box-shadow: none;
 }
 #controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* The mute button shows sound waves when on and a cross when muted. */
 [aria-pressed="true"] .on, [aria-pressed="false"] .off { display: none; }
-[aria-pressed="true"] { color: var(--muted); }
+#controls [aria-pressed="true"] { color: var(--muted); }
 
-/* Touch screens: big thumb buttons, no keyboard hints. */
-.pad, #controls .big { display: none; }
+/* Touch screens: big thumb buttons, no keyboard hints. On a computer the pad and action buttons are hidden. */
+.pad, .acts { display: none; }
 .touch .hints { display: none; }
-.touch .pad { display: flex; }
-.touch #controls .big { display: grid; }
-.touch #controls .pad button, .touch #controls .big { width: var(--big); height: var(--big); }
-.touch #controls { width: 100%; }
+.touch .pad, .touch .acts { display: flex; }
+.touch .pad.four { display: grid; grid-template-columns: repeat(3, auto); }
+.touch .pad.four [data-action="up"] { grid-column: 2; }
+.touch .pad.four [data-action="left"] { grid-column: 1; }
+.touch #controls .pad button, .touch #controls .acts button { width: var(--big); height: var(--big); }
+.touch #controls .pad.four button { width: calc(var(--big) * 0.82); height: calc(var(--big) * 0.74); }
+.touch #controls .acts button { padding: 0 4px; overflow: hidden; }
+.touch #controls { width: 100%; align-items: flex-end; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

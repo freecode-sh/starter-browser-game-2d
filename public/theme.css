@@ -1,0 +1,44 @@
+/* Looks. game/config.js picks one with `look: 'arcade'`. A colour is light-dark(light mode, dark mode).
+   To restyle, change values in one block or copy a block under a new name. */
+:root, [data-look="arcade"] {      /* neon on a dark screen, square and glowing */
+  --bg: light-dark(#f1efff, #090b1c);        /* top of the game background */
+  --bg2: light-dark(#dcd7ff, #181c44);       /* bottom of the background */
+  --ink: light-dark(#1c1560, #eef3ff);       /* text */
+  --line: light-dark(#bcb4f2, #2b3378);      /* backdrop detail, board squares */
+  --panel: light-dark(#ffffff, #141838);     /* cards: pause, game over */
+  --panel-ink: light-dark(#1c1560, #eef3ff);
+  --accent: light-dark(#6a3df0, #22e3ff);    /* buttons and highlights */
+  --hero: light-dark(#00a66c, #5dff8f);      /* sprite colours: 'hero', 'foe', 'gem', 'extra' */
+  --foe: light-dark(#e3206a, #ff4f81);
+  --gem: light-dark(#ee9500, #ffe14d);
+  --extra: light-dark(#2f6df6, #b78bff);
+  --font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --caps: uppercase;   /* or none */
+  --radius: 0.1;       /* 0 square .. 0.5 round */
+  --outline: 0;        /* sprite outline width */
+  --glow: 1;           /* 1 = neon glow and scanlines */
+  --shade: 0;          /* 1 = glossy shading */
+}
+[data-look="candy"] {              /* soft, round and glossy with chunky outlines */
+  --bg: light-dark(#7cc8f5, #101a3a); --bg2: light-dark(#fdebd0, #24506b); --ink: light-dark(#14304a, #eef6fa);
+  --line: light-dark(#ffffff, #3d7d94); --panel: light-dark(#ffffff, #14293d); --panel-ink: light-dark(#14304a, #eef6fa);
+  --accent: #ffc233; --hero: #3d7bff; --foe: #f0506e; --gem: #ffc233; --extra: #37c98b;
+  --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --caps: none; --radius: 0.34; --outline: 3; --glow: 0; --shade: 1;
+}
+[data-look="paper"] {              /* ink drawings on paper; a chalkboard in dark mode */
+  --bg: light-dark(#f7f1e1, #22302b); --bg2: light-dark(#efe5cc, #1a2622); --ink: light-dark(#27221c, #f3efe2);
+  --line: light-dark(#d9ccab, #34463f); --panel: light-dark(#fffaf0, #2b3b35); --panel-ink: light-dark(#27221c, #f3efe2);
+  --accent: light-dark(#e4572e, #ffb86b); --hero: light-dark(#2e86ab, #8fd3f4); --foe: light-dark(#e4572e, #ff9a8b);
+  --gem: light-dark(#f0b429, #ffe08a); --extra: light-dark(#5b8c5a, #a8e0a0);
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --caps: none; --radius: 0.22; --outline: 2.5; --glow: 0; --shade: 0;
+}
+[data-look="lcd"] {                /* four-tone handheld screen; amber terminal in dark mode */
+  --bg: light-dark(#c9d68c, #160f04); --bg2: light-dark(#b9c877, #1f1506); --ink: light-dark(#1c3312, #ffb52e);
+  --line: light-dark(#a4b565, #3a2808); --panel: light-dark(#dbe6a6, #24180a); --panel-ink: light-dark(#1c3312, #ffb52e);
+  --accent: light-dark(#2f5d2a, #ff8a1f); --hero: light-dark(#1c3312, #ffcf70); --foe: light-dark(#2f5d2a, #ff7a1a);
+  --gem: light-dark(#4f7a34, #ffb52e); --extra: light-dark(#6c8d45, #c77a14);
+  --font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --caps: uppercase; --radius: 0; --outline: 0; --glow: 0; --shade: 0;
+}

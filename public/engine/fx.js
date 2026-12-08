@@ -1,8 +1,8 @@
 // Game feel ("juice"): particles, screen shake, hit flash, hit pause and floating score text.
-// main.js creates one as game.fx and the scene manager draws it, so a scene only calls e.g.
-//   game.fx.burst(x, y, { count: 14, color: c.pickup, shape: 'star' });  game.fx.shake(10, 0.35);
+// The game file reaches these through g.burst, g.shake, g.flash, g.freeze and g.popup.
 import { text } from './ui.js';
-import { ease } from './tween.js';
+import { ease } from './math.js';
+import { theme } from './theme.js';
 
 const TAU = Math.PI * 2;
 
@@ -40,7 +40,7 @@ export function createFx({ width, height, max = 400 }) {
   return {
     // A spray of particles. color can be a list to mix colours. shape: 'dot' | 'square' | 'star'.
     // angle is the direction (0 = right, -Math.PI / 2 = up), spread how wide the fan is (default all around).
-    burst(x, y, { count = 12, color = '#fff', speed = 180, life = 0.6, size = 5, gravity = 500, drag = 2, shape = 'dot', angle = 0, spread = TAU } = {}) {
+    burst(x, y, { count = 12, color = '#fff', speed = 180, life = 0.6, size = 5, gravity = 500, drag = 2, shape = theme.radius < 0.2 ? 'square' : 'dot', angle = 0, spread = TAU } = {}) {
       for (let i = 0; i < count; i++) {
         const a = angle + (Math.random() - 0.5) * spread;
         const v = speed * (0.35 + Math.random() * 0.65);
@@ -82,7 +82,7 @@ export function createFx({ width, height, max = 400 }) {
       popups = [];
       shake.time = flash.time = frozen = 0;
     },
-    // Called by main.js. Returns true while a hit pause is on; `hold` (game paused) stops the particles too.
+    // Returns true while a hit pause is on; `hold` (game paused) stops the particles too.
     update(dt, hold = false) {
       if (frozen > 0) return (frozen -= dt) > -1;
       if (hold) return false;
@@ -104,7 +104,7 @@ export function createFx({ width, height, max = 400 }) {
       popups = popups.filter((p) => p.age < p.life);
       return false;
     },
-    // begin/draw/end are called by the scene manager around scene.draw().
+    // begin/draw/end wrap the drawing of the world.
     begin(ctx) {
       ctx.save();
       if (shake.time <= 0) return;

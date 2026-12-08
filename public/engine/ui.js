@@ -1,13 +1,13 @@
-// Text and interface drawing: labels, a chunky title, cards and button-like pills.
-// main.js sets ui.font from config.js.
-export const ui = { font: 'system-ui, sans-serif' };
+// Text and interface drawing: labels, the big title, cards and button-like pills. Styled by the look.
+import { theme } from './theme.js';
+import { readable, darken } from './color.js';
 
-const setFont = (ctx, size, weight) => { ctx.font = `${weight} ${size}px ${ui.font}`; };
+const setFont = (ctx, size, weight) => { ctx.font = `${weight} ${size}px ${theme.font}`; };
+const cased = (str) => (theme.caps ? String(str).toUpperCase() : String(str));
 
-// Breaks a string into lines no wider than maxWidth (uses the current ctx.font).
 function wrap(ctx, str, maxWidth) {
   const lines = [];
-  for (const word of String(str).split(' ')) {
+  for (const word of str.split(' ')) {
     const last = lines.length - 1;
     if (last >= 0 && ctx.measureText(`${lines[last]} ${word}`).width <= maxWidth) lines[last] += ` ${word}`;
     else lines.push(word);
@@ -15,11 +15,11 @@ function wrap(ctx, str, maxWidth) {
   return lines;
 }
 
-// One label. x, y is the middle of the (first) line.
-// maxWidth shrinks the text to fit; with wrap: true it wraps onto more lines instead. Returns the height used.
-export function text(ctx, str, x, y, { size = 20, color = '#fff', align = 'center', weight = 700, outline, maxWidth, wrap: wrapped = false, opacity = 1 } = {}) {
+// One label. x, y is the middle of the (first) line. maxWidth shrinks the text to fit, or wraps it with wrap: true.
+export function text(ctx, str, x, y, { size = 20, color = theme.colors.ink, align = 'center', weight = 700, outline, maxWidth, wrap: wrapped = false, opacity = 1, raw = false } = {}) {
+  str = raw ? String(str) : cased(str);
   setFont(ctx, size, weight);
-  let lines = [String(str)];
+  let lines = [str];
   if (maxWidth && wrapped) lines = wrap(ctx, str, maxWidth);
   const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
   if (maxWidth && widest > maxWidth) setFont(ctx, (size *= maxWidth / widest), weight);
@@ -41,12 +41,13 @@ export function text(ctx, str, x, y, { size = 20, color = '#fff', align = 'cente
   return lines.length * size * 1.3;
 }
 
-// A big chunky title with an outline, a 3D edge and a gentle wave. x, y is the centre of the whole block.
-// Long titles wrap, then shrink, so any name fits. Returns the height used.
-export function banner(ctx, str, x, y, { size = 56, maxWidth = 400, maxLines = 3, color = '#fff', outline = '#000', time = 0, wave = 0.07, weight = 900 } = {}) {
+// The game's name: big, wrapped then shrunk to fit, each letter bobbing. Returns the height used.
+export function banner(ctx, str, x, y, { size = 56, maxWidth = 400, maxLines = 3, time = 0 } = {}) {
+  const c = theme.colors;
+  str = cased(str);
   let lines;
   for (;;) {
-    setFont(ctx, size, weight);
+    setFont(ctx, size, 900);
     lines = wrap(ctx, str, maxWidth);
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width + l.length * size * 0.03));
     if ((lines.length <= maxLines && widest <= maxWidth) || size < 16) break;
@@ -58,53 +59,72 @@ export function banner(ctx, str, x, y, { size = 56, maxWidth = 400, maxLines = 3
     const widths = chars.map((ch) => ctx.measureText(ch).width + size * 0.03);
     let cx = x - widths.reduce((a, b) => a + b, 0) / 2;
     chars.forEach((ch, i) => {
-      const bob = Math.sin(time * 3 + letters.length * 0.55) * wave * size;
+      const bob = Math.sin(time * 3 + letters.length * 0.55) * 0.06 * size;
       letters.push({ ch, x: cx + widths[i] / 2, y: y + (row - (lines.length - 1) / 2) * size * 1.1 + bob });
       cx += widths[i];
     });
   });
-  const depth = size * 0.1;
+  const depth = size * 0.09;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = size * 0.24;
-  ctx.strokeStyle = ctx.fillStyle = outline;
-  for (const l of letters) {
-    ctx.strokeText(l.ch, l.x, l.y + depth);
-    ctx.strokeText(l.ch, l.x, l.y);
-    ctx.fillText(l.ch, l.x, l.y + depth);
+  if (theme.shade) {
+    // Chunky: a thick dark outline with a 3D edge, light letters on top.
+    ctx.lineWidth = size * 0.24;
+    ctx.strokeStyle = ctx.fillStyle = darken(c.bg, 0.72);
+    for (const l of letters) {
+      ctx.strokeText(l.ch, l.x, l.y + depth);
+      ctx.strokeText(l.ch, l.x, l.y);
+    }
+    ctx.fillStyle = '#fff';
+  } else {
+    // Flat: an offset copy in the accent colour behind the letters, glowing if the look glows.
+    ctx.fillStyle = c.accent;
+    for (const l of letters) ctx.fillText(l.ch, l.x + depth * 0.7, l.y + depth * 0.7);
+    if (theme.glow) {
+      ctx.shadowColor = c.accent;
+      ctx.shadowBlur = size * 0.5 * ctx.getTransform().a;
+    }
+    ctx.fillStyle = c.ink;
   }
-  ctx.fillStyle = color;
   for (const l of letters) ctx.fillText(l.ch, l.x, l.y);
+  ctx.shadowBlur = 0;
   return lines.length * size * 1.1;
 }
 
-// A rounded card with a soft drop shadow. x, y is the top-left.
-export function panel(ctx, x, y, w, h, { color = '#fff', radius = 18, border = 'rgb(255 255 255 / 0.18)', lift = 6 } = {}) {
-  ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
+// A card. x, y is the top-left.
+export function panel(ctx, x, y, w, h, { color = theme.colors.panel, radius = Math.min(22, Math.min(w, h) * theme.radius * 0.5), lift = 6 } = {}) {
+  const c = theme.colors;
+  ctx.fillStyle = theme.shade ? 'rgb(0 0 0 / 0.22)' : theme.glow ? 'rgb(0 0 0 / 0.4)' : c.ink;
   ctx.beginPath();
-  ctx.roundRect(x, y + lift, w, h, radius);
+  if (theme.shade) ctx.roundRect(x, y + lift, w, h, radius);
+  else ctx.roundRect(x + lift * 0.8, y + lift * 0.8, w, h, radius);
   ctx.fill();
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, radius);
+  if (theme.glow) {
+    ctx.shadowColor = c.accent;
+    ctx.shadowBlur = 16 * ctx.getTransform().a;
+  }
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = border;
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = theme.shade ? 1.5 : 2.5;
+  ctx.strokeStyle = theme.shade ? 'rgb(255 255 255 / 0.2)' : theme.glow ? c.accent : c.ink;
   ctx.stroke();
 }
 
-// A button-like label centred on x, y, sized to its text. Returns its width.
-export function pill(ctx, str, x, y, { size = 19, color = '#fff', ink = '#111', weight = 800, scale = 1, maxWidth = Infinity } = {}) {
-  setFont(ctx, size, weight);
+// A button-like label centred on x, y, sized to its text.
+export function pill(ctx, str, x, y, { size = 19, color = theme.colors.accent, scale = 1, maxWidth = Infinity } = {}) {
+  str = cased(str);
+  setFont(ctx, size, 800);
   const tw = Math.min(ctx.measureText(str).width, maxWidth - size * 2);
   const w = tw + size * 2;
   const h = size * 2.2;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  panel(ctx, -w / 2, -h / 2, w, h, { color, radius: h / 2, lift: 4 });
-  text(ctx, str, 0, 1, { size, color: ink, weight, maxWidth: tw });
+  panel(ctx, -w / 2, -h / 2, w, h, { color, radius: h * Math.min(0.5, theme.radius * 1.4), lift: 4 });
+  text(ctx, str, 0, 1, { size, color: readable(color), weight: 800, maxWidth: tw });
   ctx.restore();
-  return w;
 }

@@ -17,7 +17,7 @@ export const ease = {
 };
 
 // Animates number properties of any object over time:
-//   game.tweens.to(card, { y: 200, scale: 1 }, 0.4, { ease: ease.outBack, delay: 0.1, done() {} })
+//   tweens.to(card, { y: 200, scale: 1 }, 0.4, { ease: ease.outBack, delay: 0.1, done() {} })
 export function createTweens() {
   let list = [];
   return {
