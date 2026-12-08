@@ -2,8 +2,7 @@
 //   input.action('left')   true while held
 //   input.pressed('jump')  true for the one frame it went down
 //   input.pointer          { x, y, down } in game units
-// `bindings` (see config.js) can be changed at any time to remap controls.
-export function createInput({ bindings, canvas, toGame, touch }) {
+export function createInput({ bindings, canvas, toGame, buttons }) {
   const keys = new Set(); // key codes held
   const touched = new Map(); // touch-button action -> number of fingers on it
   const queued = new Set(); // presses that happened between two frames
@@ -25,7 +24,8 @@ export function createInput({ bindings, canvas, toGame, touch }) {
 
   addEventListener('keydown', (e) => {
     const actions = actionsForKey(e.code);
-    if (!actions.length) return;
+    // Space and Enter on a focused page button press that button, not the game.
+    if (!actions.length || (e.target.tagName === 'BUTTON' && /Space|Enter/.test(e.code))) return;
     e.preventDefault(); // stops arrows and space from scrolling the page
     noteInput();
     if (!keys.has(e.code)) actions.forEach((a) => queued.add(a));
@@ -34,20 +34,22 @@ export function createInput({ bindings, canvas, toGame, touch }) {
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => { keys.clear(); touched.clear(); pointer.down = false; });
 
-  // Touch buttons in the page: <button data-action="left">
+  // Buttons in the page: <button data-action="left">. They work with touch, mouse and keyboard.
   function press(btn, on) {
     const a = btn.dataset.action;
     touched.set(a, Math.max(0, (touched.get(a) || 0) + (on ? 1 : -1)));
     btn.classList.toggle('active', touched.get(a) > 0);
     if (on) { queued.add(a); noteInput(); }
   }
-  touch?.querySelectorAll('[data-action]').forEach((btn) => {
+  buttons?.querySelectorAll('[data-action]').forEach((btn) => {
     let down = false;
     const release = () => { if (down) { down = false; press(btn, false); } };
     btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); if (!down) { down = true; press(btn, true); } });
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
+    // Keyboard activation (Tab to the button, then Enter).
+    btn.addEventListener('click', (e) => { if (e.detail === 0) { queued.add(btn.dataset.action); noteInput(); } });
   });
 
   // Tapping or clicking the canvas counts as the 'action' button (start, retry) and sets input.pointer.

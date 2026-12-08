@@ -1,58 +1,118 @@
+/* The page around the game: backdrop, canvas frame and the control bar.
+   The game itself is drawn on the canvas with the palette in game/config.js. */
 :root {
-  --page: #f1f3f8;
-  --ink: #1d2433;
-  --button: rgb(255 255 255 / 0.78);
-  --button-ink: #1d2433;
-  --focus: #3b6cf6;
+  color-scheme: light dark;
+
+  /* Set from the active palette by main.js (these are only fallbacks). Everything below derives from them. */
+  --sky: #fdeccf;     /* tints the page backdrop */
+  --accent: #ffc233;  /* focus rings and pressed buttons */
+
+  /* Derived colours: no need to edit when the palette changes. */
+  --page: light-dark(color-mix(in oklch, var(--sky) 20%, #f6f7f9), color-mix(in oklch, var(--sky) 22%, #06080d));
+  --ink: light-dark(color-mix(in oklch, var(--sky) 14%, #141a24), color-mix(in oklch, var(--sky) 10%, #f2f5f8));
+  --muted: color-mix(in oklch, var(--ink) 74%, var(--page));  /* hint text */
+  --surface: light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.08));  /* buttons and key caps */
+  --line: color-mix(in oklch, var(--ink) 16%, transparent);  /* fine borders */
+
+  /* Sizes */
+  --space: clamp(10px, 2.4vmin, 22px);   /* page gutter and gaps */
+  --radius: clamp(10px, 2vmin, 18px);    /* canvas corners */
+  --big: clamp(60px, 18vw, 76px);        /* touch buttons */
+  --tool: 44px;                          /* pause and mute */
+  --font: ui-rounded, "SF Pro Rounded", "Trebuchet MS", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0c0f17;
-    --ink: #e8ecf5;
-    --button: rgb(30 36 52 / 0.78);
-    --button-ink: #e8ecf5;
-    --focus: #8fb0ff;
-  }
-}
+
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: var(--page);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklch, var(--page) 86%, var(--sky)), var(--page) 70%) fixed;
   color: var(--ink);
-  font-family: system-ui, sans-serif;
+  font: 600 14px/1.2 var(--font);
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
-main { height: 100dvh; display: grid; place-items: center; }
-canvas { display: block; outline: none; border-radius: 6px; image-rendering: auto; }
-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-
-#touch {
-  display: none;
-  position: fixed;
-  inset: auto 0 0 0;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-  pointer-events: none;
+main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space);
+  padding: max(var(--space), env(safe-area-inset-top)) var(--space) max(var(--space), env(safe-area-inset-bottom));
 }
-@media (pointer: coarse) { #touch { display: flex; } }
-#touch .pad { display: flex; gap: 12px; }
-#touch button {
-  pointer-events: auto;
-  width: 72px; height: 72px;
-  border: 0; border-radius: 50%;
-  background: var(--button);
-  color: var(--button-ink);
-  font: 700 22px system-ui, sans-serif;
+
+/* The canvas is sized by engine/canvas.js to fill this box while keeping its shape. */
+.frame { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+canvas {
+  display: block;
+  outline: none;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 4px rgb(0 0 0 / 0.08), 0 18px 44px -12px rgb(0 0 0 / 0.35);
+}
+canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+#controls {
+  width: min(100%, max(var(--canvas-w, 100%), 300px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+.pad, .tools { display: flex; gap: calc(var(--space) * 0.6); }
+.hints { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+.hints span { white-space: nowrap; }
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 3px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 12px/1 var(--font);
+  text-align: center;
+}
+
+#controls button {
+  width: var(--tool);
+  height: var(--tool);
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--line);
+  cursor: pointer;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 80ms, background-color 120ms;
 }
-#touch button.small { width: 44px; height: 44px; font-size: 14px; margin-bottom: auto; position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; }
-#touch button.active { transform: scale(0.94); filter: brightness(0.85); }
-#touch button:focus-visible { outline: 3px solid var(--focus); }
+#controls svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#controls button:hover { background: color-mix(in oklch, var(--surface), var(--accent) 22%); }
+#controls button.active, #controls button:active {
+  transform: translateY(2px) scale(0.96);
+  background: var(--accent);
+  color: #141a24;
+  box-shadow: none;
+}
+#controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* The mute button shows sound waves when on and a cross when muted. */
+[aria-pressed="true"] .on, [aria-pressed="false"] .off { display: none; }
+[aria-pressed="true"] { color: var(--muted); }
+
+/* Touch screens: big thumb buttons, no keyboard hints. */
+.pad, #controls .big { display: none; }
+.touch .hints { display: none; }
+.touch .pad { display: flex; }
+.touch #controls .big { display: grid; }
+.touch #controls .pad button, .touch #controls .big { width: var(--big); height: var(--big); }
+.touch #controls { width: 100%; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

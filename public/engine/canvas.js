@@ -1,16 +1,23 @@
-// Fixed logical size (width x height) scaled to fit any screen, sharp on high-DPI displays.
-// Leftover space around the canvas is the page background (letterboxing).
+// Fixed logical size (width x height) scaled to fit the element around the canvas, sharp on high-DPI displays.
+// Draw in game units (0..width by 0..height); the engine handles every screen size.
 export function createCanvas(canvas, width, height) {
   const ctx = canvas.getContext('2d');
+  const box = canvas.parentElement;
 
   function resize() {
-    const scale = Math.min(innerWidth / width, innerHeight / height);
+    const scale = Math.min(box.clientWidth / width, box.clientHeight / height) || 1;
     const dpr = window.devicePixelRatio || 1;
-    canvas.style.width = `${Math.floor(width * scale)}px`;
-    canvas.style.height = `${Math.floor(height * scale)}px`;
-    canvas.width = Math.round(width * scale * dpr);
-    canvas.height = Math.round(height * scale * dpr);
-    // From here on, draw in logical units: 0..width by 0..height.
+    const w = Math.floor(width * scale);
+    const h = Math.floor(height * scale);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    // The page uses this to line the controls up with the canvas.
+    document.documentElement.style.setProperty('--canvas-w', `${w}px`);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    // From here on, draw in logical units.
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   }
 
@@ -20,7 +27,7 @@ export function createCanvas(canvas, width, height) {
     return { x: ((clientX - r.left) / r.width) * width, y: ((clientY - r.top) / r.height) * height };
   }
 
-  addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(box);
   resize();
   return { ctx, width, height, toGame };
 }

@@ -3,7 +3,7 @@
     "slug": "browser-game-2d",
     "title": "Browser Game 2D",
     "kind": "2D canvas game",
-    "description": "Choose for any 2D browser game: arcade, platformer, puzzle, runner. Game loop, keyboard, touch and gamepad input, scenes, collisions, sound, high score.",
+    "description": "Choose for any 2D browser game: arcade, platformer, shooter, runner, puzzle. Drawn sprites, particles, screen shake, sound, touch and gamepad input, high score.",
     "tags": ["Games", "Canvas", "Arcade"]
   },
   "workspace": { "runtime": "worker" }
