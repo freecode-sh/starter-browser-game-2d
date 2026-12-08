@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Dodge and Catch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Crect width=%2710%27 height=%2710%27 rx=%272%27 fill=%27%233b6cf6%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <canvas id="game" tabindex="0" aria-label="Game. Arrow keys or A and D to move, P to pause, M to mute."></canvas>
+  </main>
+  <!-- Touch buttons: only shown on touch screens. data-action matches a name in bindings (config.js). -->
+  <div id="touch" aria-label="Touch controls">
+    <div class="pad">
+      <button type="button" data-action="left" aria-label="Move left">&#9664;</button>
+      <button type="button" data-action="right" aria-label="Move right">&#9654;</button>
+    </div>
+    <button type="button" class="small" data-action="pause" aria-label="Pause">II</button>
+    <button type="button" data-action="action" aria-label="Action">A</button>
+  </div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
